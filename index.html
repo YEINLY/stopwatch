@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>호그와트 스톱워치</title>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      33% { transform: translateY(-8px) rotate(1deg); }
+      66% { transform: translateY(-4px) rotate(-1deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+      25% { opacity: 0.85; transform: scaleY(1.05) scaleX(0.95); }
+      50% { opacity: 0.9; transform: scaleY(0.95) scaleX(1.05); }
+      75% { opacity: 1; transform: scaleY(1.03) scaleX(0.97); }
+    }
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 10px #d4af37, 0 0 20px #d4af37, 0 0 40px #b8860b; }
+      50% { text-shadow: 0 0 20px #ffd700, 0 0 40px #d4af37, 0 0 80px #d4af37; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes magicPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(212,175,55,0.3), inset 0 0 15px rgba(0,0,0,0.5); }
+      50% { box-shadow: 0 0 30px rgba(212,175,55,0.6), inset 0 0 15px rgba(0,0,0,0.5); }
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0f;
+      font-family: 'Cinzel', serif;
+      color: #e8d5a3;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 별 배경 */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+
+    /* 촛불들 */
+    .candles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .candle-wrap {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: float ease-in-out infinite;
+    }
+    .candle-flame {
+      width: 8px;
+      height: 14px;
+      background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffd700 30%, #ff8c00 60%, transparent 100%);
+      border-radius: 50% 50% 30% 30%;
+      animation: candleFlicker ease-in-out infinite;
+      filter: blur(0.5px);
+      margin-bottom: -1px;
+    }
+    .candle-body {
+      width: 10px;
+      background: linear-gradient(to right, #e8d5c4, #f5efe8, #c8b89a);
+      border-radius: 1px;
+    }
+    .candle-glow {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: radial-gradient(circle, rgba(255,200,50,0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 48px 56px 44px;
+      min-width: 460px;
+      background:
+        linear-gradient(135deg, rgba(20,12,5,0.97) 0%, rgba(10,8,20,0.97) 50%, rgba(20,12,5,0.97) 100%);
+      border: 2px solid #5c4a1e;
+      border-radius: 4px;
+      animation: magicPulse 4s ease-in-out infinite;
+      overflow: hidden;
+    }
+
+    /* 모서리 장식 */
+    .corner {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .corner.tl { top: 8px; left: 8px; }
+    .corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .corner.br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+    /* 상단 문장(紋章) */
+    .crest {
+      margin-bottom: 8px;
+    }
+    .crest svg {
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 0 8px rgba(212,175,55,0.6));
+    }
+
+    /* 제목 */
+    .title-main {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #d4af37;
+      animation: glow 3s ease-in-out infinite;
+      margin-bottom: 4px;
+    }
+    .title-sub {
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: #7a6030;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    /* 시간 디스플레이 */
+    .display-wrap {
+      position: relative;
+      margin-bottom: 6px;
+      padding: 16px 24px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #3a2d10;
+      border-radius: 2px;
+    }
+    .display {
+      font-size: 70px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      font-variant-numeric: tabular-nums;
+      color: #f0d060;
+      text-shadow: 0 0 20px rgba(212,175,55,0.7), 0 0 40px rgba(212,175,55,0.3);
+      line-height: 1;
+    }
+    .display .ms {
+      font-size: 36px;
+      color: #a07830;
+      text-shadow: 0 0 10px rgba(160,120,48,0.5);
+    }
+    .divider-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #5c4a1e, #d4af37, #5c4a1e, transparent);
+      margin: 24px 0 20px;
+    }
+
+    /* 버튼 */
+    .buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    button {
+      padding: 12px 28px;
+      border: 1px solid #5c4a1e;
+      border-radius: 2px;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    #btn-start {
+      background: linear-gradient(135deg, #2a4a1a, #1a3a10);
+      color: #7dde50;
+      border-color: #3d6e25;
+      min-width: 110px;
+      text-shadow: 0 0 8px rgba(125,222,80,0.6);
+      box-shadow: 0 0 12px rgba(50,150,20,0.2);
+    }
+    #btn-start:hover {
+      background: linear-gradient(135deg, #3a6a2a, #2a5a18);
+      box-shadow: 0 0 20px rgba(50,180,20,0.4);
+      transform: translateY(-1px);
+    }
+    #btn-start.running {
+      background: linear-gradient(135deg, #4a1a1a, #3a1010);
+      color: #ff7070;
+      border-color: #8b2020;
+      text-shadow: 0 0 8px rgba(255,100,100,0.6);
+      box-shadow: 0 0 12px rgba(180,20,20,0.3);
+    }
+    #btn-start.running:hover {
+      box-shadow: 0 0 20px rgba(200,30,30,0.5);
+    }
+
+    #btn-lap {
+      background: linear-gradient(135deg, #1a1a3a, #101030);
+      color: #8080dd;
+      border-color: #303080;
+      text-shadow: 0 0 8px rgba(100,100,220,0.5);
+    }
+    #btn-lap:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2a2a5a, #181848);
+      box-shadow: 0 0 16px rgba(80,80,200,0.4);
+      transform: translateY(-1px);
+    }
+    #btn-lap:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    #btn-reset {
+      background: linear-gradient(135deg, #2a1a0a, #1e1208);
+      color: #c09050;
+      border-color: #5c3a10;
+    }
+    #btn-reset:hover {
+      background: linear-gradient(135deg, #3a2a14, #2a1a0c);
+      box-shadow: 0 0 16px rgba(180,120,40,0.3);
+      transform: translateY(-1px);
+    }
+
+    /* 랩 목록 */
+    .laps-header {
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: #5c4a1e;
+      text-align: left;
+      padding: 0 4px 8px;
+      display: none;
+    }
+    .laps-header.visible { display: flex; justify-content: space-between; }
+
+    .laps {
+      max-height: 220px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #3a2d10 transparent;
+    }
+    .laps::-webkit-scrollbar { width: 3px; }
+    .laps::-webkit-scrollbar-thumb { background: #3a2d10; border-radius: 2px; }
+
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid rgba(92,74,30,0.3);
+      font-size: 13px;
+      animation: fadeIn 0.25s ease;
+    }
+    .lap-item:first-child { border-top: 1px solid rgba(92,74,30,0.3); }
+
+    .lap-num { color: #5c4a1e; font-size: 11px; width: 48px; text-align: left; }
+    .lap-split { color: #a08040; font-variant-numeric: tabular-nums; }
+    .lap-total { font-variant-numeric: tabular-nums; color: #c8a850; }
+
+    .lap-item.fastest .lap-total { color: #6dcc40; text-shadow: 0 0 8px rgba(100,200,50,0.5); }
+    .lap-item.fastest .lap-split { color: #5ab030; }
+    .lap-item.slowest  .lap-total { color: #cc4040; text-shadow: 0 0 8px rgba(200,60,60,0.5); }
+    .lap-item.slowest  .lap-split { color: #aa3030; }
+
+    /* 하단 장식 */
+    .footer-deco {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #5c4a1e;
+      letter-spacing: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 별 -->
+<div class="stars" id="stars"></div>
+
+<!-- 촛불 -->
+<div class="candles" id="candles"></div>
+
+<!-- 메인 -->
+<div class="container">
+  <!-- 모서리 장식 -->
+  <div class="corner tl">⚜</div>
+  <div class="corner tr">⚜</div>
+  <div class="corner bl">⚜</div>
+  <div class="corner br">⚜</div>
+
+  <!-- 호그와트 문장 SVG -->
+  <div class="crest">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- 방패 테두리 -->
+      <path d="M10,8 L90,8 L90,65 Q90,85 50,95 Q10,85 10,65 Z" fill="none" stroke="#d4af37" stroke-width="2.5"/>
+      <path d="M12,10 L88,10 L88,65 Q88,83 50,93 Q12,83 12,65 Z" fill="rgba(10,8,20,0.8)" stroke="#5c4a1e" stroke-width="1"/>
+      <!-- 십자 분할선 -->
+      <line x1="50" y1="10" x2="50" y2="93" stroke="#d4af37" stroke-width="1.5" opacity="0.8"/>
+      <line x1="12" y1="52" x2="88" y2="52" stroke="#d4af37" stroke-width="1.5" opacity="0.8"/>
+      <!-- 그리핀도르 - 사자 (좌상) -->
+      <text x="31" y="40" text-anchor="middle" font-size="18" fill="#c41e3a">🦁</text>
+      <!-- 슬리데린 - 뱀 (우상) -->
+      <text x="69" y="40" text-anchor="middle" font-size="16" fill="#2e8b57">🐍</text>
+      <!-- 래번클로 - 독수리 (좌하) -->
+      <text x="31" y="75" text-anchor="middle" font-size="16" fill="#0044aa">🦅</text>
+      <!-- 후플푸프 - 오소리 (우하) -->
+      <text x="69" y="75" text-anchor="middle" font-size="16" fill="#f0c040">🦡</text>
+      <!-- 중앙 H -->
+      <text x="50" y="56" text-anchor="middle" font-size="11" font-family="serif" fill="#d4af37" font-weight="bold">H</text>
+    </svg>
+  </div>
+
+  <div class="title-main">Hogwarts</div>
+  <div class="title-sub">Tempus Fugit · 마법 시간측정기</div>
+
+  <div class="display-wrap">
+    <div class="display">
+      <span id="time-main">00:00</span><span class="ms">.<span id="time-ms">00</span></span>
+    </div>
+  </div>
+
+  <div class="divider-line"></div>
+
+  <div class="buttons">
+    <button id="btn-lap" disabled>🪄 랩</button>
+    <button id="btn-start">✨ 시작</button>
+    <button id="btn-reset">🔮 초기화</button>
+  </div>
+
+  <div class="laps-header" id="laps-header">
+    <span>기록</span>
+    <span>구간</span>
+    <span>누적</span>
+  </div>
+  <div class="laps" id="laps"></div>
+
+  <div class="footer-deco">✦ ✦ ✦</div>
+</div>
+
+<script>
+  // 별 생성
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top  = Math.random() * 100 + 'vh';
+    s.style.animationDuration = (2 + Math.random() * 4) + 's';
+    s.style.animationDelay    = (Math.random() * 4) + 's';
+    s.style.opacity = Math.random() * 0.8 + 0.1;
+    starsEl.appendChild(s);
+  }
+
+  // 촛불 생성
+  const candlesEl = document.getElementById('candles');
+  const candlePositions = [
+    [5,15],[8,55],[3,80],[12,30],[92,20],[95,60],[88,40],[90,80],
+    [20,5],[40,3],[60,5],[75,4],[25,92],[50,95],[70,90],[85,88]
+  ];
+  candlePositions.forEach(([x, y]) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'candle-wrap';
+    const h = 30 + Math.random() * 40;
+    wrap.style.cssText = `left:${x}%;top:${y}%;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*2}s`;
+    wrap.innerHTML = `
+      <div class="candle-glow"></div>
+      <div class="candle-flame" style="animation-duration:${0.8+Math.random()*0.6}s"></div>
+      <div class="candle-body" style="height:${h}px"></div>
+    `;
+    candlesEl.appendChild(wrap);
+  });
+
+  // 스톱워치 로직
+  let startTime = 0, elapsed = 0, raf = null, running = false;
+  let laps = [], lapStart = 0;
+
+  const btnStart = document.getElementById('btn-start');
+  const btnLap   = document.getElementById('btn-lap');
+  const btnReset = document.getElementById('btn-reset');
+  const lapsEl   = document.getElementById('laps');
+  const lapsHeader = document.getElementById('laps-header');
+
+  function fmt(ms) {
+    const h  = Math.floor(ms / 3600000);
+    const m  = Math.floor((ms % 3600000) / 60000);
+    const s  = Math.floor((ms % 60000) / 1000);
+    const cs = Math.floor((ms % 1000) / 10);
+    const main = h > 0
+      ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+      : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return { main, cs: String(cs).padStart(2,'0') };
+  }
+
+  function tick() {
+    elapsed = Date.now() - startTime;
+    const { main, cs } = fmt(elapsed);
+    document.getElementById('time-main').textContent = main;
+    document.getElementById('time-ms').textContent = cs;
+    raf = requestAnimationFrame(tick);
+  }
+
+  function renderLaps() {
+    if (!laps.length) { lapsEl.innerHTML = ''; lapsHeader.classList.remove('visible'); return; }
+    lapsHeader.classList.add('visible');
+    const splits = laps.map(l => l.split);
+    const min = Math.min(...splits), max = Math.max(...splits);
+    lapsEl.innerHTML = laps.slice().reverse().map(l => {
+      const cls = laps.length > 1
+        ? (l.split === min ? 'fastest' : l.split === max ? 'slowest' : '') : '';
+      const sp = fmt(l.split), tot = fmt(l.total);
+      return `<div class="lap-item ${cls}">
+        <span class="lap-num">L${l.num}</span>
+        <span class="lap-split">${sp.main}.${sp.cs}</span>
+        <span class="lap-total">${tot.main}.${tot.cs}</span>
+      </div>`;
+    }).join('');
+  }
+
+  btnStart.addEventListener('click', () => {
+    if (!running) {
+      startTime = Date.now() - elapsed;
+      if (laps.length === 0) lapStart = elapsed;
+      running = true;
+      btnStart.textContent = '🛑 정지';
+      btnStart.classList.add('running');
+      btnLap.disabled = false;
+      raf = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(raf);
+      running = false;
+      btnStart.textContent = '✨ 시작';
+      btnStart.classList.remove('running');
+      btnLap.disabled = true;
+    }
+  });
+
+  btnLap.addEventListener('click', () => {
+    if (!running) return;
+    const split = elapsed - lapStart;
+    laps.push({ num: laps.length + 1, split, total: elapsed });
+    lapStart = elapsed;
+    renderLaps();
+  });
+
+  btnReset.addEventListener('click', () => {
+    cancelAnimationFrame(raf);
+    running = false; elapsed = 0; laps = []; lapStart = 0;
+    btnStart.textContent = '✨ 시작';
+    btnStart.classList.remove('running');
+    btnLap.disabled = true;
+    document.getElementById('time-main').textContent = '00:00';
+    document.getElementById('time-ms').textContent = '00';
+    renderLaps();
+  });
+</script>
+</body>
+</html>
